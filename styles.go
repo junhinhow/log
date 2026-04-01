@@ -32,6 +32,11 @@ type Styles struct {
 	// Levels are the styles for each level.
 	Levels map[Level]lipgloss.Style
 
+	// MessageLevels overrides the Message style per level.
+	// If a level is present here, its style is used for the message text
+	// instead of the default Message style.
+	MessageLevels map[Level]lipgloss.Style
+
 	// Keys overrides styles for specific keys.
 	Keys map[string]lipgloss.Style
 

@@ -168,6 +168,17 @@ func (l *Logger) textFormatter(keyvals ...any) {
 	st := l.styles
 	lenKeyvals := len(keyvals)
 
+	// Extract the log level for per-level message styling
+	var currentLevel Level
+	for i := 0; i < lenKeyvals; i += 2 {
+		if keyvals[i] == LevelKey {
+			if lv, ok := keyvals[i+1].(Level); ok {
+				currentLevel = lv
+			}
+			break
+		}
+	}
+
 	for i := 0; i < lenKeyvals; i += 2 {
 		firstKey := i == 0
 		moreKeys := i < lenKeyvals-2
@@ -210,7 +221,12 @@ func (l *Logger) textFormatter(keyvals ...any) {
 		case MessageKey:
 			if msg := keyvals[i+1]; msg != nil {
 				m := fmt.Sprint(msg)
-				m = st.Message.Render(m)
+				// Use per-level message style if available
+				if msgStyle, ok := st.MessageLevels[currentLevel]; ok {
+					m = msgStyle.Render(m)
+				} else {
+					m = st.Message.Render(m)
+				}
 				writeSpace(&l.b, firstKey)
 				l.b.WriteString(m)
 			}
